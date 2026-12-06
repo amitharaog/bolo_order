@@ -1,6 +1,6 @@
 # Evaluation results
 
-Model: `gemini-flash-latest` · 31 test orders · run 2026-12-06 16:37 UTC
+Model: `gemini-flash-latest` · 31 test orders · run 2026-12-06 18:03 UTC
 
 | Metric | Result | What it means |
 |---|---|---|
@@ -13,8 +13,8 @@ Model: `gemini-flash-latest` · 31 test orders · run 2026-12-06 16:37 UTC
 | Asks when it shouldn't | **0.0%** | Clear orders that still got a question (lower is better) |
 | Invented SKUs blocked by code | **0** | SKUs the model returned that were never in a catalogue search result |
 | Price / GST errors | **0 by design** | Prices, GST and totals are computed in code (see `tests/`), never by the model |
-| Latency p50 / p95 | **8.8s / 19.6s** | Message in → priced bill out, including every tool call |
-| Avg tool calls per order | **4.9** | search_catalog / get_customer / submit_order |
+| Latency p50 / p95 | **9.3s / 17.3s** | Message in → priced bill out, including every tool call |
+| Avg tool calls per order | **4.7** | search_catalog / get_customer / submit_order |
 
 ## By language
 
@@ -53,10 +53,10 @@ Model: `gemini-flash-latest` · 31 test orders · run 2026-12-06 16:37 UTC
 | en-03 | English | ✅ | COFFEE-BRU-200×1, BREAD-MOD×2, VEG-TOMATO×1 | COFFEE-BRU-200×1, BREAD-MOD×2, VEG-TOMATO×1 | – |
 | en-04 | English | ✅ | SALT-TATA-1×2, RAVA-1×1 | SALT-TATA-1×2, RAVA-1×1 | – |
 | en-05 | Tamil-English | ✅ | RICE-SONA-1×2, MILK-NAND-500×1, TOOTH-CLOSE-150×1 | RICE-SONA-1×2, MILK-NAND-500×1, TOOTH-CLOSE-150×1 | – |
-| ask-01 | English | ✅ | CURD-NAND-500×2, BREAD-MOD×1 | CURD-NAND-500×2, BREAD-MOD×1 | How much sugar would you like? / Colgate toothpaste is currently out of stock. Would you like Closeup Red Hot Gel Toothpaste (150 g) instead? |
-| ask-02 | Hinglish | ✅ | MILK-NAND-500×2 | MILK-NAND-500×2 | Dettol handwash available nahi hai, kya koi dusra soap chahiye? |
-| ask-03 | Hinglish | ✅ | SUGAR-1×1 | SUGAR-1×1 | Aapko kaun sa aur kitna atta chahiye - loose chakki atta ya Aashirvaad (5kg / 10kg)? |
-| ask-04 | Kanglish | ✅ | VEG-ONION×2 | VEG-ONION×2 | Yava brand toothpaste beku? Namalli Closeup 150g ide. |
-| ask-05 | English | ✅ | OIL-SUN-1×1 | OIL-SUN-1×1 | Which dal would you like (Toor, Moong, or Chana Dal) and how much quantity? |
-| ask-06 | Hinglish | ✅ | MAGGI-4×2 | MAGGI-4×2 | Colgate abhi out of stock hai, kya Closeup Red Hot 150g bhej dein? |
-| ask-07 | English | ✅ | EGG-12×1 | EGG-12×1 | Sorry, we do not carry chicken at our store. Would you like to proceed with just the eggs? |
+| ask-01 | English | ✅ | CURD-NAND-500×2, BREAD-MOD×1 | CURD-NAND-500×2, BREAD-MOD×1 | How much sugar would you like us to add (e.g., 500 g or 1 kg)? / Colgate toothpaste is currently out of stock. Would you like Closeup Red Hot Gel Toothpaste (150 g) instead? |
+| ask-02 | Hinglish | ✅ | MILK-NAND-500×2 | MILK-NAND-500×2 | Dettol handwash available nahi hai, kya koi aur sabun chahiye? |
+| ask-03 | Hinglish | ✅ | SUGAR-1×1 | SUGAR-1×1 | Aapko kitna atta chahiye aur kaunsa pack - loose ya Aashirvaad 5 kg / 10 kg packet? |
+| ask-04 | Kanglish | ✅ | VEG-ONION×2 | VEG-ONION×2 | Yava brand toothpaste beku? Namhathira Closeup Red Hot ide. |
+| ask-05 | English | ✅ | OIL-SUN-1×1 | OIL-SUN-1×1 | Which dal would you like (Toor, Chana, or Moong dal) and how much quantity? |
+| ask-06 | Hinglish | ✅ | MAGGI-4×2 | MAGGI-4×2 | Colgate out of stock hai. Kya aapko Closeup Red Hot Toothpaste bhej dein? |
+| ask-07 | English | ✅ | EGG-12×1 | EGG-12×1 | Sorry, we do not stock chicken. |
