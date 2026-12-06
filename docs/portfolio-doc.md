@@ -36,18 +36,18 @@ A tool-calling AI agent, with code guardrails around everything that involves mo
 
 **Architecture:** voice note → browser WAV conversion → Vercel function → Gemini agent loop (search_catalog / get_customer / submit_order) → guardrails → invoice engine → reply composer → shopkeeper → WhatsApp. (Mermaid diagram in the README.)
 
-**Evaluation:** 30 labelled test orders (Kannada, Kanglish, Hindi, Hinglish, English, Tamil-English), including 7 that should trigger a question.
+**Evaluation:** 31 labelled test orders (Kannada, Kanglish, Hindi, Hinglish, English, Tamil-English), including 7 that should trigger a question.
 
 | Metric | gemini-flash-latest (deployed) | gemini-flash-lite-latest |
 |---|---|---|
-| Item precision / recall | 100% / 100% (77 items) | 97.4% / 98.7% |
+| Item precision / recall | 100% / 100% (79 items) | 98.8% / 100% |
 | Quantity accuracy | 100% | 100% |
-| Whole order exactly right | 30/30 | 27/30 |
-| Asks when it should (instead of guessing) | 7/7 | 5/7 |
+| Whole order exactly right | 31/31 | 30/31 (27/30 on an earlier run) |
+| Asks when it should (instead of guessing) | 7/7 | 6/7 (5/7 on an earlier run) |
 | Invented SKUs reaching the bill | 0 (blocked by code) | 0 |
-| Latency p50 | 9.7 s | 1.7 s |
+| Latency p50 | 8.8 s | 1.8 s |
 
-I deployed the slower model on purpose. Flash-Lite is 6× faster, but it guessed where it should have asked, for example adding a 5 kg atta bag when no size was given. For a shop, a wrong item on the bill costs more than ten seconds of waiting. Limits: the test set is small and I wrote it myself. The next step is 200+ real, consented voice notes from a partner store, with word error rate measured on transcription.
+I deployed the slower model on purpose. Flash-Lite is about 5× faster, but it guessed where it should have asked, for example billing 1 kg of sugar for "some sugar" on both runs. For a shop, a wrong item on the bill costs more than ten seconds of waiting. Limits: the test set is small and I wrote it myself. The next step is 200+ real, consented voice notes from a partner store, with word error rate measured on transcription.
 
 **Stack:** Gemini (tool calling, audio input), TypeScript, React, Vite, Vercel serverless, Vitest.
 

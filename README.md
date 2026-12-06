@@ -48,21 +48,21 @@ The agent's tool calls are shown in the UI ("Agent steps"), with the exact words
 
 ## Evaluation
 
-`npm run eval` runs the real agent on [30 labelled test orders](evals/dataset.json): 8 Kannada/Kanglish, 10 Hindi/Hinglish, 5 English and Tamil-English, and 7 that **should** produce a question (ambiguous item, unsold item, out of stock, missing quantity). Each case is scored on items, quantities and questions.
+`npm run eval` runs the real agent on [31 labelled test orders](evals/dataset.json): 8 Kannada/Kanglish, 11 Hindi/Hinglish, 5 English and Tamil-English, and 7 that **should** produce a question (ambiguous item, unsold item, out of stock, missing quantity). Each case is scored on items, quantities and questions.
 
 | Metric | `gemini-flash-latest` (deployed) | `gemini-flash-lite-latest` |
 |---|---|---|
-| Item precision (items on the bill that were asked for) | **100%** (77/77) | 97.4% |
-| Item recall (items asked for that made the bill) | **100%** (77/77) | 98.7% |
+| Item precision (items on the bill that were asked for) | **100%** (79/79) | 98.8% (79/80) |
+| Item recall (items asked for that made the bill) | **100%** (79/79) | 100% |
 | Quantity accuracy (*aadha kilo* → 0.5 kg etc.) | **100%** | 100% |
-| Whole order exactly right | **30/30 (100%)** | 27/30 (90%) |
-| **Asks when it should** (instead of guessing) | **7/7 (100%)** | 5/7 (71%) |
-| Asks when it shouldn't | **0%** | 4.3% |
+| Whole order exactly right | **31/31 (100%)** | 30/31 (97%) · 27/30 on an earlier run |
+| **Asks when it should** (instead of guessing) | **7/7 (100%)** | 6/7 (86%) · 5/7 on an earlier run |
+| Asks when it shouldn't | **0%** | 4.2% |
 | Invented SKUs reaching the bill | **0** (code blocks any SKU not returned by a search) | 0 |
 | Price / GST errors | **0 by design** (computed in code, unit-tested) | 0 |
-| Latency p50 / p95 | 9.7 s / 17.2 s | **1.7 s / 2.3 s** |
+| Latency p50 / p95 | 8.8 s / 19.6 s | **1.8 s / 2.5 s** |
 
-**Why the slower model is deployed:** Flash-Lite is about 6× faster, but where it went wrong it **guessed instead of asking**. It put a 5 kg atta bag on the bill for "atta bhej do" (no size given), added 1 kg sugar for "some sugar", and dropped the biscuits from a "the usual" order. For a shop, a wrong item on a bill costs more (a return trip, an argument) than ten seconds of waiting, and the shopkeeper isn't watching a spinner: they're serving the next customer. Results for each model: [`RESULTS.md`](evals/RESULTS.md), [`RESULTS-flash-lite.md`](evals/RESULTS-flash-lite.md).
+**Why the slower model is deployed:** Flash-Lite is about 5× faster, but when it goes wrong it **guesses instead of asking**. Across two runs it put 1 kg of sugar on the bill for "some sugar" (both runs), a 5 kg atta bag for "atta bhej do" with no size given, and dropped the biscuits from a "the usual" order. The deployed model asked about every one of these, on both runs. For a shop, a wrong item on a bill costs more (a return trip, an argument) than a few seconds of waiting, and the shopkeeper isn't watching a spinner: they're serving the next customer. Results for each model: [`RESULTS.md`](evals/RESULTS.md), [`RESULTS-flash-lite.md`](evals/RESULTS-flash-lite.md).
 
 Full per-case output: [`evals/RESULTS.md`](evals/RESULTS.md).
 

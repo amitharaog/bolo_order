@@ -1,11 +1,11 @@
 # Evaluation results
 
-Model: `gemini-flash-latest` · 30 test orders · run 2026-12-06 16:25 UTC
+Model: `gemini-flash-latest` · 31 test orders · run 2026-12-06 16:37 UTC
 
 | Metric | Result | What it means |
 |---|---|---|
-| Item precision | **100.0%** | Of the items the agent put on the bill, how many the customer actually asked for (77/77) |
-| Item recall | **100.0%** | Of the items the customer asked for (and we stock), how many made it onto the bill (77/77) |
+| Item precision | **100.0%** | Of the items the agent put on the bill, how many the customer actually asked for (79/79) |
+| Item recall | **100.0%** | Of the items the customer asked for (and we stock), how many made it onto the bill (79/79) |
 | Item F1 | **100.0%** | Balance of the two |
 | Quantity accuracy | **100.0%** | Correct quantity and unit on matched items ("aadha kilo" → 0.5 kg, "do packet" → 2) |
 | Whole order exactly right | **100.0%** | Every item and quantity right, nothing extra, and the right questions asked |
@@ -13,7 +13,7 @@ Model: `gemini-flash-latest` · 30 test orders · run 2026-12-06 16:25 UTC
 | Asks when it shouldn't | **0.0%** | Clear orders that still got a question (lower is better) |
 | Invented SKUs blocked by code | **0** | SKUs the model returned that were never in a catalogue search result |
 | Price / GST errors | **0 by design** | Prices, GST and totals are computed in code (see `tests/`), never by the model |
-| Latency p50 / p95 | **9.7s / 17.2s** | Message in → priced bill out, including every tool call |
+| Latency p50 / p95 | **8.8s / 19.6s** | Message in → priced bill out, including every tool call |
 | Avg tool calls per order | **4.9** | search_catalog / get_customer / submit_order |
 
 ## By language
@@ -21,7 +21,7 @@ Model: `gemini-flash-latest` · 30 test orders · run 2026-12-06 16:25 UTC
 | Language | Orders | Exactly right |
 |---|---|---|
 | Kannada / Kanglish | 9 | 9/9 (100.0%) |
-| Hindi / Hinglish | 13 | 13/13 (100.0%) |
+| Hindi / Hinglish | 14 | 14/14 (100.0%) |
 | English | 7 | 7/7 (100.0%) |
 | Tamil-English | 1 | 1/1 (100.0%) |
 
@@ -47,15 +47,16 @@ Model: `gemini-flash-latest` · 30 test orders · run 2026-12-06 16:25 UTC
 | hi-08 | Hinglish | ✅ | CURD-NAND-500×2, BUTTER-AMUL-100×1, DISH-VIM-500×1 | CURD-NAND-500×2, BUTTER-AMUL-100×1, DISH-VIM-500×1 | – |
 | hi-09 | Hinglish | ✅ | SOAP-LIFE-4×1, BISC-GOOD×2 | SOAP-LIFE-4×1, BISC-GOOD×2 | – |
 | hi-10 | Hinglish | ✅ | RICE-SONA-1×3, JAGGERY-1×1 | RICE-SONA-1×3, JAGGERY-1×1 | – |
+| hi-11 | Hindi script | ✅ | ATTA-LOOSE-1×1, SUGAR-1×2 | ATTA-LOOSE-1×1, SUGAR-1×2 | – |
 | en-01 | English | ✅ | SUGAR-1×2, OIL-GN-1×1, DAL-TOOR-1×0.5, EGG-12×1 | SUGAR-1×2, OIL-GN-1×1, DAL-TOOR-1×0.5, EGG-12×1 | – |
 | en-02 | English | ✅ | MILK-NAND-500×6, CURD-NAND-500×2, GHEE-NAND-500×1 | MILK-NAND-500×6, CURD-NAND-500×2, GHEE-NAND-500×1 | – |
 | en-03 | English | ✅ | COFFEE-BRU-200×1, BREAD-MOD×2, VEG-TOMATO×1 | COFFEE-BRU-200×1, BREAD-MOD×2, VEG-TOMATO×1 | – |
 | en-04 | English | ✅ | SALT-TATA-1×2, RAVA-1×1 | SALT-TATA-1×2, RAVA-1×1 | – |
 | en-05 | Tamil-English | ✅ | RICE-SONA-1×2, MILK-NAND-500×1, TOOTH-CLOSE-150×1 | RICE-SONA-1×2, MILK-NAND-500×1, TOOTH-CLOSE-150×1 | – |
-| ask-01 | English | ✅ | CURD-NAND-500×2, BREAD-MOD×1 | CURD-NAND-500×2, BREAD-MOD×1 | How much sugar would you like (e.g., 500 g, 1 kg)? / Colgate toothpaste is currently out of stock. Would you like Closeup Red Hot Gel Toothpaste (150 g) instead? |
-| ask-02 | Hinglish | ✅ | MILK-NAND-500×2 | MILK-NAND-500×2 | Dettol handwash hamare paas available nahi hai, kya koi dusra handwash ya sabun bhej dein? |
-| ask-03 | Hinglish | ✅ | SUGAR-1×1 | SUGAR-1×1 | Atta kitne kilo chahiye — 5 kg ya 10 kg bag? |
-| ask-04 | Kanglish | ✅ | VEG-ONION×2 | VEG-ONION×2 | Yava brand toothpaste beku anna? Closeup Red Hot (150g) ide, Colgate stock illa. |
-| ask-05 | English | ✅ | OIL-SUN-1×1 | OIL-SUN-1×1 | Which dal would you like (Toor, Moong, or Chana dal) and how much quantity? |
-| ask-06 | Hinglish | ✅ | MAGGI-4×2 | MAGGI-4×2 | Colgate abhi out of stock hai, kya Closeup Red Hot Toothpaste bhej dein? |
-| ask-07 | English | ✅ | EGG-12×1 | EGG-12×1 | Sorry, we do not sell fresh chicken or meat at our store. Would you like just the eggs? |
+| ask-01 | English | ✅ | CURD-NAND-500×2, BREAD-MOD×1 | CURD-NAND-500×2, BREAD-MOD×1 | How much sugar would you like? / Colgate toothpaste is currently out of stock. Would you like Closeup Red Hot Gel Toothpaste (150 g) instead? |
+| ask-02 | Hinglish | ✅ | MILK-NAND-500×2 | MILK-NAND-500×2 | Dettol handwash available nahi hai, kya koi dusra soap chahiye? |
+| ask-03 | Hinglish | ✅ | SUGAR-1×1 | SUGAR-1×1 | Aapko kaun sa aur kitna atta chahiye - loose chakki atta ya Aashirvaad (5kg / 10kg)? |
+| ask-04 | Kanglish | ✅ | VEG-ONION×2 | VEG-ONION×2 | Yava brand toothpaste beku? Namalli Closeup 150g ide. |
+| ask-05 | English | ✅ | OIL-SUN-1×1 | OIL-SUN-1×1 | Which dal would you like (Toor, Moong, or Chana Dal) and how much quantity? |
+| ask-06 | Hinglish | ✅ | MAGGI-4×2 | MAGGI-4×2 | Colgate abhi out of stock hai, kya Closeup Red Hot 150g bhej dein? |
+| ask-07 | English | ✅ | EGG-12×1 | EGG-12×1 | Sorry, we do not carry chicken at our store. Would you like to proceed with just the eggs? |
