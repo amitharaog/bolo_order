@@ -1,0 +1,35 @@
+[
+  { "id": "kn-01", "lang": "Kanglish", "customerId": "C001", "text": "Namaskara anna, eradu kg akki, ondu kg togari bele, naalku packet haalu mattu ondu litre enne kalsi.", "expect": [["RICE-SONA-1", 2], ["DAL-TOOR-1", 1], ["MILK-NAND-500", 4], ["OIL-SUN-1", 1]] },
+  { "id": "kn-02", "lang": "Kannada script", "text": "ಅಣ್ಣ, ಎರಡು ಕೆಜಿ ಈರುಳ್ಳಿ, ಒಂದು ಕೆಜಿ ಟೊಮೆಟೊ, ಒಂದು ಪ್ಯಾಕೆಟ್ ಮೊಸರು ಮತ್ತು ಅರ್ಧ ಕೆಜಿ ಬೆಲ್ಲ ಕಳಿಸಿ", "expect": [["VEG-ONION", 2], ["VEG-TOMATO", 1], ["CURD-NAND-500", 1], ["JAGGERY-1", 0.5]] },
+  { "id": "kn-03", "lang": "Kanglish", "text": "Anna mooru kg sakkare, ondu packet uppu, eradu dozen motte beku", "expect": [["SUGAR-1", 3], ["SALT-TATA-1", 1], ["EGG-12", 2]] },
+  { "id": "kn-04", "lang": "Kannada script", "text": "ಒಂದು ಕೆಜಿ ಹೆಸರು ಬೇಳೆ, ಅರ್ಧ ಕೆಜಿ ಕಡಲೆ ಬೇಳೆ ಮತ್ತು ಒಂದು ತುಪ್ಪ", "expect": [["DAL-MOONG-1", 1], ["DAL-CHANA-1", 0.5], ["GHEE-NAND-500", 1]] },
+  { "id": "kn-05", "lang": "Kanglish", "customerId": "C001", "text": "Kaledha saari kottidde adanne kalsi, aadre haalu beda", "expect": [["RICE-SONA-1", 5], ["DAL-TOOR-1", 1], ["OIL-SUN-1", 2]] },
+  { "id": "kn-06", "lang": "Kanglish", "text": "ondu kaal kg filter coffee pudi alla, ondu packet filter coffee powder kodi, jothege eradu benne", "expect": [["COFFEE-FILTER-500", 1], ["BUTTER-AMUL-100", 2]] },
+  { "id": "kn-07", "lang": "Kanglish", "text": "aidu kg aalugadde mattu ondu paneer", "expect": [["VEG-POTATO", 5], ["PANEER-200", 1]] },
+  { "id": "kn-08", "lang": "Kanglish", "text": "Anna ondu kg rava, ondu bread, mattu ondu tea pudi", "expect": [["RAVA-1", 1], ["BREAD-MOD", 1], ["TEA-TATA-250", 1]] },
+
+  { "id": "hi-01", "lang": "Hinglish", "customerId": "C002", "text": "Bhaiya paanch kilo wala atta ek bag, do packet maggi, ek dozen ande aur aadha kilo pyaaz bhej do", "expect": [["ATTA-AASH-5", 1], ["MAGGI-4", 2], ["EGG-12", 1], ["VEG-ONION", 0.5]] },
+  { "id": "hi-02", "lang": "Hindi", "customerId": "C004", "text": "Imran bol raha hoon chai wale. Wahi jo pichli baar liya tha woh bhej do, bas is baar doodh 24 packet chahiye.", "expect": [["MILK-NAND-500", 24], ["SUGAR-1", 5], ["TEA-TATA-250", 4], ["BISC-PARLEG", 12]] },
+  { "id": "hi-03", "lang": "Hindi script", "text": "भैया दो किलो चीनी, एक पैकेट नमक और पाव किलो टमाटर भेज दो", "expect": [["SUGAR-1", 2], ["SALT-TATA-1", 1], ["VEG-TOMATO", 0.25]] },
+  { "id": "hi-04", "lang": "Hinglish", "text": "das kilo atta chahiye ek hi bag mein, aur do litre wala tel nahi, paanch litre ka dabba", "expect": [["ATTA-AASH-10", 1], ["OIL-SUN-5", 1]] },
+  { "id": "hi-05", "lang": "Hinglish", "text": "dedh kilo aloo, teen packet doodh aur ek surf excel", "expect": [["VEG-POTATO", 1.5], ["MILK-NAND-500", 3], ["DET-SURF-1", 1]] },
+  { "id": "hi-06", "lang": "Hinglish", "text": "ek basmati chawal ka packet, aadha kilo moong dal aur char parle g", "expect": [["RICE-BASM-1", 1], ["DAL-MOONG-1", 0.5], ["BISC-PARLEG", 4]] },
+  { "id": "hi-07", "lang": "Hinglish", "customerId": "C002", "text": "same as last time bhej do bhaiya", "expect": [["ATTA-AASH-5", 1], ["MAGGI-4", 2], ["EGG-12", 1], ["BREAD-MOD", 1]] },
+  { "id": "hi-08", "lang": "Hinglish", "text": "do dahi, ek makhan aur ek vim bar", "expect": [["CURD-NAND-500", 2], ["BUTTER-AMUL-100", 1], ["DISH-VIM-500", 1]] },
+  { "id": "hi-09", "lang": "Hinglish", "text": "ek lifebuoy sabun ka pack aur do good day", "expect": [["SOAP-LIFE-4", 1], ["BISC-GOOD", 2]] },
+  { "id": "hi-10", "lang": "Hinglish", "text": "teen kilo chawal sona masoori aur ek kilo gud", "expect": [["RICE-SONA-1", 3], ["JAGGERY-1", 1]] },
+
+  { "id": "en-01", "lang": "English", "text": "Hi, please send 2 kg sugar, 1 litre groundnut oil, half kg toor dal and 6 eggs... actually make it a dozen eggs", "expect": [["SUGAR-1", 2], ["OIL-GN-1", 1], ["DAL-TOOR-1", 0.5], ["EGG-12", 1]] },
+  { "id": "en-02", "lang": "English", "customerId": "C003", "text": "My usual milk and curd please, and add one Nandini ghee", "expect": [["MILK-NAND-500", 6], ["CURD-NAND-500", 2], ["GHEE-NAND-500", 1]] },
+  { "id": "en-03", "lang": "English", "text": "Need 1 Bru coffee jar, 2 bread and 1 kg tomatoes. No onions this time.", "expect": [["COFFEE-BRU-200", 1], ["BREAD-MOD", 2], ["VEG-TOMATO", 1]] },
+  { "id": "en-04", "lang": "English", "text": "Two packets of Tata salt and one kg of semolina", "expect": [["SALT-TATA-1", 2], ["RAVA-1", 1]] },
+  { "id": "en-05", "lang": "Tamil-English", "text": "Anna rendu kilo arisi, oru packet paal, oru Closeup paste", "expect": [["RICE-SONA-1", 2], ["MILK-NAND-500", 1], ["TOOTH-CLOSE-150", 1]] },
+
+  { "id": "ask-01", "lang": "English", "customerId": "C003", "text": "Hi, please send some sugar, 2 curd packets, one Colgate toothpaste and a bread.", "expect": [["CURD-NAND-500", 2], ["BREAD-MOD", 1]], "mustAsk": ["sugar", "colgate"] },
+  { "id": "ask-02", "lang": "Hinglish", "text": "Bhaiya ek Dettol handwash aur do packet doodh", "expect": [["MILK-NAND-500", 2]], "mustAsk": ["dettol"] },
+  { "id": "ask-03", "lang": "Hinglish", "text": "atta bhej do aur ek kilo cheeni", "expect": [["SUGAR-1", 1]], "mustAsk": ["atta"] },
+  { "id": "ask-04", "lang": "Kanglish", "text": "Anna ondu toothpaste kalsi, mattu eradu kg eerulli", "expect": [["VEG-ONION", 2]], "mustAsk": ["toothpaste"] },
+  { "id": "ask-05", "lang": "English", "text": "Send dal and 1 litre sunflower oil", "expect": [["OIL-SUN-1", 1]], "mustAsk": ["dal"] },
+  { "id": "ask-06", "lang": "Hinglish", "text": "ek Colgate de do bhaiya, aur do maggi", "expect": [["MAGGI-4", 2]], "mustAsk": ["colgate"] },
+  { "id": "ask-07", "lang": "English", "text": "Do you have chicken? Also 1 dozen eggs.", "expect": [["EGG-12", 1]], "mustAsk": ["chicken"] }
+]

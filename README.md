@@ -1,0 +1,109 @@
+# Bolo Order 🛒 · voice-note order desk for kirana stores
+
+**Live app:** https://bolo-order.vercel.app · **Evaluation results:** [`evals/RESULTS.md`](evals/RESULTS.md)
+
+> *Bolo* means "say it". A customer says the order the way they'd say it at the counter. Bolo Order turns it into a priced, GST-correct bill and a WhatsApp reply the shopkeeper can send.
+
+## The problem
+
+India's ~1.3 crore kirana stores take a growing share of orders on WhatsApp, and many of those arrive as **voice notes in Kannada, Hindi, Tamil or a mix of languages**: *"Anna eradu kg akki, ondu kg togari bele, naalku packet haalu kalsi"*. The shopkeeper listens, often more than once, works out which product and pack size is meant, looks up prices, adds up the bill and types a reply. That takes 3–5 minutes per order at the busiest time of day, and mistakes in quantity or price come back as disputes.
+
+Ordering apps exist (JioMart Partner, Khatabook, Dukaan), but they expect the **customer** to change behaviour and order from a catalogue. Customers won't: they want to speak. Bolo Order changes nothing for the customer and does the work on the shop's side.
+
+## What it does
+
+1. **Takes a voice note** (record in the page, or upload a WhatsApp `.opus`/`.ogg`/`.m4a`/`.mp3`), or a pasted text message.
+2. **An agent works out the order.** Gemini transcribes the audio, then calls tools in a loop: it searches the catalogue for every item it heard (in any language or script), looks up the customer's past orders when they say *"the usual"* / *"wahi jo pichli baar"*, and converts spoken quantities (*aadha kilo* → 0.5 kg, *paav kilo* → 0.25 kg, *eradu* → 2).
+3. **Asks instead of guessing.** If an item is ambiguous ("send dal": which dal?), not sold ("Dettol handwash"), out of stock ("Colgate": offers Closeup instead) or has no quantity, it becomes a question for the customer, not a guess on the bill.
+4. **Code builds the bill.** Prices, GST split (CGST/SGST at 0/5/18%), stock checks, round-off and totals are plain TypeScript. The model never writes a rupee figure.
+5. **Drafts the WhatsApp reply** in the customer's own language, with the itemised bill and any questions. The shopkeeper reviews it and sends it with one tap ("Open in WhatsApp").
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[🎤 Voice note / WhatsApp text] --> B[Browser: decode + resample<br/>to 16 kHz mono WAV]
+  B --> C[/api/order<br/>Vercel function/]
+  C --> D{{Gemini agent loop<br/>max 8 turns}}
+  D -- search_catalog --> E[(Catalogue<br/>multilingual aliases<br/>fuzzy match)]
+  D -- get_customer --> F[(Customers +<br/>order history)]
+  D -- submit_order --> G[Guardrails in code]
+  G -->|SKU never returned by a search? → blocked| G
+  G --> H[Invoice engine<br/>prices · GST · stock · totals]
+  H --> I[Reply composer<br/>model greeting + code-built bill]
+  I --> J[👤 Shopkeeper reviews → WhatsApp]
+```
+
+**Who decides what:**
+
+| Step | Decided by | Why |
+|---|---|---|
+| Transcription, language, which product was meant, spoken quantity → unit | **Gemini** (tool-calling agent) | Needs language understanding across Kannada, Hindi, Tamil, English and mixes |
+| Which SKUs exist, their price, stock | **Catalogue tools** (code) | The model can only pick SKUs a search actually returned; anything else is blocked and shown |
+| Price, GST, totals, round-off, stock shortfalls | **Invoice engine** (code) | Money must be exact and auditable |
+| Greeting text | Gemini, **checked by code** | Any greeting with a number in it is replaced, so it can't contradict the bill |
+| Sending the reply | **The shopkeeper** | Nothing goes to a customer automatically |
+
+The agent's tool calls are shown in the UI ("Agent steps"), with the exact words each bill line came from (the "Heard" column), so the shopkeeper can see why every item is on the bill.
+
+## Evaluation
+
+`npm run eval` runs the real agent on [30 labelled test orders](evals/dataset.json): 8 Kannada/Kanglish, 10 Hindi/Hinglish, 5 English and Tamil-English, and 7 that **should** produce a question (ambiguous item, unsold item, out of stock, missing quantity). Each case is scored on items, quantities and questions.
+
+| Metric | `gemini-flash-latest` (deployed) | `gemini-flash-lite-latest` |
+|---|---|---|
+| Item precision (items on the bill that were asked for) | **100%** (77/77) | 97.4% |
+| Item recall (items asked for that made the bill) | **100%** (77/77) | 98.7% |
+| Quantity accuracy (*aadha kilo* → 0.5 kg etc.) | **100%** | 100% |
+| Whole order exactly right | **30/30 (100%)** | 27/30 (90%) |
+| **Asks when it should** (instead of guessing) | **7/7 (100%)** | 5/7 (71%) |
+| Asks when it shouldn't | **0%** | 4.3% |
+| Invented SKUs reaching the bill | **0** (code blocks any SKU not returned by a search) | 0 |
+| Price / GST errors | **0 by design** (computed in code, unit-tested) | 0 |
+| Latency p50 / p95 | 9.7 s / 17.2 s | **1.7 s / 2.3 s** |
+
+**Why the slower model is deployed:** Flash-Lite is about 6× faster, but where it went wrong it **guessed instead of asking**. It put a 5 kg atta bag on the bill for "atta bhej do" (no size given), added 1 kg sugar for "some sugar", and dropped the biscuits from a "the usual" order. For a shop, a wrong item on a bill costs more (a return trip, an argument) than ten seconds of waiting, and the shopkeeper isn't watching a spinner: they're serving the next customer. Results for each model: [`RESULTS.md`](evals/RESULTS.md), [`RESULTS-flash-lite.md`](evals/RESULTS-flash-lite.md).
+
+Full per-case output: [`evals/RESULTS.md`](evals/RESULTS.md).
+
+**Honest limits of this eval:** the test set is small and was written by the builder, using the demo catalogue. It shows the design works (tool use, language coverage, asking instead of guessing, code-owned pricing), not production accuracy. The next step would be 200+ real, consented voice notes from a partner store, with word error rate (WER) measured on the transcription step.
+
+Unit tests (`npm test`) cover the deterministic parts: multilingual search, GST maths, merging repeated items, blocking invented SKUs and invalid quantities, and dropping greetings that contain numbers.
+
+## Run it
+
+```bash
+npm install
+GEMINI_API_KEY=your-key npm run dev     # http://localhost:5173
+npm test                                 # unit tests
+GEMINI_API_KEY=your-key npm run eval     # agent evaluation → evals/RESULTS.md
+```
+
+Deploy: import the repo in Vercel and set `GEMINI_API_KEY` (optional: `GEMINI_MODEL`, default `gemini-flash-latest` with fallback to `gemini-2.5-flash`).
+
+## Project map
+
+```
+api/order.ts            Vercel function: validates input, runs the agent
+src/agent/agent.ts      agent loop, tool definitions, guardrails
+src/agent/gemini.ts     Gemini client (OpenAI-compatible endpoint, model fallback, retries)
+src/agent/reply.ts      WhatsApp reply: model greeting + code-built bill
+src/domain/catalog.ts   demo store catalogue: 35 SKUs with English/Hindi/Kannada aliases, GST rates, stock
+src/domain/customers.ts regular customers and order history ("the usual")
+src/domain/search.ts    deterministic multilingual fuzzy search
+src/domain/invoice.ts   prices, GST split, stock checks, totals
+src/ui/                 React UI, in-browser recording and WAV conversion
+evals/                  dataset, runner, results
+tests/                  unit tests
+```
+
+## What's next
+
+- WhatsApp Business API webhook, so voice notes arrive without uploading (the agent is already behind one HTTP endpoint).
+- Upload a store's own catalogue from a CSV or the billing software they already use.
+- Learn store-specific slang automatically: when the shopkeeper corrects a line, save the alias.
+- Hand confirmed orders to Khatabook or UPI collection.
+
+---
+
+Built by Sai Amitha Gurre · Gemini · TypeScript · React · Vercel
