@@ -34,6 +34,8 @@ export function saveOrders(o: SavedOrder[]) {
 
 export default function Dashboard({ orders, onClear }: { orders: SavedOrder[]; onClear: () => void }) {
   const [open, setOpen] = useState(true);
+  const [showCat, setShowCat] = useState(false);
+  const [q, setQ] = useState('');
   const today = new Date().toDateString();
   const todays = orders.filter((o) => new Date(o.at).toDateString() === today);
   const sent = todays.filter((o) => o.status === 'sent');
@@ -58,7 +60,12 @@ export default function Dashboard({ orders, onClear }: { orders: SavedOrder[]; o
     <section className="dash">
       <div className="dash-head">
         <h2>Today at the counter</h2>
-        <button className="link" onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Show'}</button>
+        <span className="dash-actions">
+          <button className={`pill ${showCat ? 'on' : ''}`} onClick={() => setShowCat(!showCat)}>
+            Catalogue · {CATALOG.length} SKUs
+          </button>
+          <button className="link" onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Show'}</button>
+        </span>
       </div>
       <div className="kpis">
         <div className="kpi"><span>Orders taken</span><b>{todays.length}</b><i>{sent.length} sent · {todays.length - sent.length} draft</i></div>
@@ -66,6 +73,46 @@ export default function Dashboard({ orders, onClear }: { orders: SavedOrder[]; o
         <div className="kpi"><span>Time saved</span><b>{todays.length * MINUTES_SAVED_PER_ORDER} min</b><i>~{MINUTES_SAVED_PER_ORDER} min per order not typed by hand</i></div>
         <div className="kpi"><span>Asked, didn't guess</span><b>{questions}</b><i>questions sent to customers</i></div>
       </div>
+      {showCat && (
+        <div className="cat">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search SKU, item or any-language name (akki, चीनी, haalu)…" />
+          <div className="cat-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Item</th>
+                  <th>Pack</th>
+                  <th className="num">Price</th>
+                  <th className="num">GST</th>
+                  <th className="num">Stock left</th>
+                </tr>
+              </thead>
+              <tbody>
+                {CATALOG.filter((p) => {
+                  const t = q.trim().toLowerCase();
+                  return !t || [p.sku, p.name, p.brand ?? '', ...p.aliases].some((x) => x.toLowerCase().includes(t));
+                }).map((p) => {
+                  const left = p.stock - (used.get(p.sku) ?? 0);
+                  return (
+                    <tr key={p.sku} className={left <= 0 ? 'out' : left <= 10 ? 'lowrow' : ''}>
+                      <td><code>{p.sku}</code></td>
+                      <td>
+                        {p.name}
+                        <div className="alias">{p.aliases.slice(0, 5).join(' · ')}</div>
+                      </td>
+                      <td>{p.size}{p.loose ? ' (loose)' : ''}</td>
+                      <td className="num">{rupees(p.price)}</td>
+                      <td className="num">{p.gst}%</td>
+                      <td className="num"><b>{left <= 0 ? 'Out' : `${left} ${p.unit === 'pack' ? '' : p.unit}`}</b></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
       {open && (
         <div className="dash-body">
           <div className="dash-col">
@@ -88,7 +135,7 @@ export default function Dashboard({ orders, onClear }: { orders: SavedOrder[]; o
             <ul className="stock">
               {low.map(({ p, left }) => (
                 <li key={p.sku} className={left <= 0 ? 'out' : ''}>
-                  <span>{p.name} <span className="muted">· {p.size}</span></span>
+                  <span>{p.name} <span className="muted">· {p.size} · {p.sku}</span></span>
                   <b>{left <= 0 ? 'Out' : `${left} ${p.unit === 'pack' ? 'left' : p.unit}`}</b>
                 </li>
               ))}
