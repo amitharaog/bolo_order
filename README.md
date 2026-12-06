@@ -88,7 +88,7 @@ api/order.ts            Vercel function: validates input, runs the agent
 src/agent/agent.ts      agent loop, tool definitions, guardrails
 src/agent/gemini.ts     Gemini client (OpenAI-compatible endpoint, model fallback, retries)
 src/agent/reply.ts      WhatsApp reply: model greeting + code-built bill
-src/domain/catalog.ts   demo store catalogue: 35 SKUs with English/Hindi/Kannada aliases, GST rates, stock
+src/domain/catalog.ts   demo store catalogue: 36 SKUs with English/Hindi/Kannada aliases, GST rates, stock
 src/domain/customers.ts regular customers and order history ("the usual")
 src/domain/search.ts    deterministic multilingual fuzzy search
 src/domain/invoice.ts   prices, GST split, stock checks, totals

@@ -19,7 +19,7 @@ describe('searchCatalog', () => {
     expect(top('pyaz')).toBe('VEG-ONION');
   });
   it('prefers the pack size that was said', () => {
-    expect(top('10 kg atta')).toBe('ATTA-AASH-10');
+    expect(top("10 kg atta")).toBe("ATTA-AASH-10");
     expect(top('5 kg atta')).toBe('ATTA-AASH-5');
   });
   it('returns nothing for items the store does not sell', () => {

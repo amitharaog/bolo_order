@@ -26,6 +26,7 @@ export const STORE = {
 
 export const CATALOG: Product[] = [
   // Staples
+  { sku: 'ATTA-LOOSE-1', name: 'Chakki Fresh Atta (loose)', size: '1 kg', unit: 'kg', loose: true, price: 48, gst: 0, stock: 60, aliases: ['atta', 'aata', 'chakki atta', 'loose atta', 'wheat flour', 'gehun ka atta', 'godhi hittu', 'ಗೋಧಿ ಹಿಟ್ಟು', 'आटा', 'गेहूं का आटा'] },
   { sku: 'ATTA-AASH-5', name: 'Aashirvaad Whole Wheat Atta', brand: 'Aashirvaad', size: '5 kg bag', unit: 'pack', price: 285, gst: 5, stock: 24, aliases: ['atta', 'aata', 'wheat flour', 'gehun ka atta', 'godhi hittu', 'ಗೋಧಿ ಹಿಟ್ಟು', 'chapati atta', 'आटा'] },
   { sku: 'ATTA-AASH-10', name: 'Aashirvaad Whole Wheat Atta', brand: 'Aashirvaad', size: '10 kg bag', unit: 'pack', price: 545, gst: 5, stock: 9, aliases: ['atta', 'aata', 'wheat flour', 'godhi hittu', 'ಗೋಧಿ ಹಿಟ್ಟು', 'आटा'] },
   { sku: 'RICE-SONA-1', name: 'Sona Masoori Rice', size: '1 kg', unit: 'kg', loose: true, price: 68, gst: 0, stock: 180, aliases: ['rice', 'chawal', 'akki', 'ಅಕ್ಕಿ', 'sona masoori', 'sona masuri', 'चावल'] },
