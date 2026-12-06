@@ -46,7 +46,7 @@ Customers send WhatsApp voice notes or messages in Kannada, Hindi, English, Tami
 Your job: turn the message into a clean order of catalogue items, using the tools.
 
 How to work:
-1. If the message has audio, first transcribe it faithfully in its original language and script (romanise only if spoken that way).
+1. If the message has audio, first transcribe it faithfully in its original language and script (romanise only if spoken that way). Transcribe ONLY words you actually hear. If the audio is silence, music, a tone, noise or speech you cannot make out, set speech_detected to false, leave transcript empty, add no lines, and put one question in unresolved asking the customer to send the order again. Never invent an order.
 2. For EVERY item the customer mentions, call search_catalog with the item words as heard (you may also try an English name). Never invent a SKU: use only SKUs returned by search_catalog.
 3. If they refer to a past order ("the usual", "same as last time", "wahi jo pichli baar"), or you know who is speaking, call get_customer.
 4. Quantities: convert to the product's unit. Loose items (unit "kg") take kg: "aadha kilo" = 0.5, "paav kilo" = 0.25, "dedh kilo" = 1.5, "500 gram" = 0.5. Packs take whole numbers: "2 packet milk" = 2. Number words count too (do, teen, char, paanch / ondu, eradu, mooru, naalku, aidu / one, two...). One "dozen" egg tray = 1.
@@ -74,7 +74,8 @@ const DECLS = [
     parameters: {
       type: 'OBJECT',
       properties: {
-        transcript: { type: 'STRING', description: 'What the customer said, verbatim (transcribe audio).' },
+        speech_detected: { type: 'BOOLEAN', description: 'For audio: true only if you clearly heard human speech placing an order. Always true for text messages.' },
+        transcript: { type: 'STRING', description: 'What the customer said, verbatim (transcribe audio). Empty if no speech.' },
         language: { type: 'STRING', description: 'Language of the message, e.g. Kannada, Hindi, Hinglish, English, Kanglish, Tamil.' },
         customer_id: { type: 'STRING', description: 'Customer id if known, else empty.' },
         lines: {
@@ -97,7 +98,7 @@ const DECLS = [
         delivery_note: { type: 'STRING', description: 'Any delivery time or instruction mentioned, else empty.' },
         reply_note: { type: 'STRING' },
       },
-      required: ['transcript', 'language', 'lines', 'unresolved', 'reply_note'],
+      required: ['speech_detected', 'transcript', 'language', 'lines', 'unresolved', 'reply_note'],
     },
   },
 ];
@@ -202,6 +203,11 @@ export async function runAgent(input: AgentInput, env: { apiKey: string; models?
   // ---- Guardrails: everything the model returns is checked in code. ----
   const rejected: AgentResult['rejected'] = [];
   const lines: AgentResult['lines'] = [];
+  const noSpeech = !!input.audio && (submitted.speech_detected === false || !String(submitted.transcript ?? '').trim());
+  if (noSpeech) {
+    for (const l of (submitted.lines ?? []) as any[]) rejected.push({ sku: String(l.sku ?? ''), heard: l.heard, why: 'No clear speech in the voice note' });
+    submitted.lines = [];
+  }
   for (const l of (submitted.lines ?? []) as any[]) {
     const sku = String(l.sku ?? '').trim();
     const qty = Number(l.qty);

@@ -14,7 +14,13 @@ export default async function handler(req: any, res: any) {
     res.status(500).json({ error: 'The server has no GEMINI_API_KEY set.' });
     return;
   }
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body ?? {};
+  let body: any;
+  try {
+    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body ?? {};
+  } catch {
+    res.status(400).json({ error: 'Request body must be JSON.' });
+    return;
+  }
   const text = typeof body.text === 'string' ? body.text.slice(0, 4000) : undefined;
   let audio: { format: string; data: string } | undefined;
   if (body.audio?.data) {

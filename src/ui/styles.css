@@ -111,7 +111,15 @@ tr.low td { background: #fffaeb; }
 .b1 { width: 360px; height: 360px; background: radial-gradient(circle at 35% 30%, #fff1f5, #ffc2d6 55%, #f7a8c0); left: 8%; top: 14%; }
 .b2 { width: 220px; height: 220px; background: radial-gradient(circle at 35% 30%, #fff1f5, #ffbdd2 60%, #f59bb8); right: 10%; top: 48%; }
 .b3 { width: 70px; height: 70px; background: radial-gradient(circle at 35% 30%, #fff1f5, #ffb7cc 60%, #f290ae); right: 30%; top: 16%; opacity: 1; }
-.hero-stage { position: absolute; inset: 0; display: grid; place-items: center; animation: heroIn 0.9s cubic-bezier(.2,.7,.2,1); }
+.hero-track { position: absolute; inset: 0; overflow: hidden; }
+.hero-stage { position: absolute; inset: 0; display: grid; place-items: center; transition: transform 0.75s cubic-bezier(.22,.8,.2,1); will-change: transform; }
+.hero.dragging .hero-stage { transition: none; }
+.hero { touch-action: pan-y; user-select: none; cursor: grab; }
+.hero.dragging { cursor: grabbing; }
+.hero-stage:not(.active) .hero-title, .hero-stage:not(.active) .hero-sub, .hero-stage:not(.active) .hero-kicker { opacity: .35; }
+.hero-stage .hero-title, .hero-stage .hero-sub, .hero-stage .hero-kicker { transition: transform 0.5s cubic-bezier(.2,.7,.2,1), opacity .6s; }
+.swipe-hint { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #555; animation: nudge 2.4s ease-in-out infinite; }
+@keyframes nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
 @keyframes heroIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .glyph { position: absolute; font-family: 'Noto Serif Kannada', 'Noto Serif Devanagari', 'Playfair Display', Georgia, serif; font-weight: 700; line-height: 1; color: #d8d3cd; will-change: transform; transition: transform 0.5s cubic-bezier(.2,.7,.2,1); user-select: none; pointer-events: none; }
 .g1 { font-size: clamp(200px, 32vw, 460px); left: 50%; top: 50%; margin: -0.58em 0 0 -1.1em; opacity: 1; }
@@ -138,7 +146,12 @@ tr.low td { background: #fffaeb; }
   .hero-nav { padding: 20px; }
   .hero-links { display: none; }
   .hero-foot { left: 20px; right: 20px; flex-direction: column; align-items: start; }
-  .hero-badge { display: none; }
+  .hero-badge { width: 84px; height: 84px; position: absolute; right: 0; bottom: 64px; margin: 0; }
+  .hero-title { font-size: 22vw; }
+  .hero-note { max-width: calc(100% - 100px); }
+  .b1 { width: 62vw; height: 62vw; left: 4%; top: 16%; }
+  .b2 { width: 34vw; height: 34vw; right: 4%; top: 58%; }
+  .glyph.g2 { top: 14%; right: 6%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-stage, .hero-note p { animation: none; }

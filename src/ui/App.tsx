@@ -95,8 +95,8 @@ export default function App() {
       setAudio({ data, url: URL.createObjectURL(blob), name, seconds });
       setText('');
       if (seconds > MAX_SECONDS) setError(`Only the first ${MAX_SECONDS} seconds will be used.`);
-    } catch {
-      setError("This browser couldn't read that audio file. Try Chrome, or record in the page instead.");
+    } catch (e: any) {
+      setError(e?.message === 'silent' ? "That recording is silent. Check the microphone and try again." : "This browser couldn't read that audio file. Try Chrome, or record in the page instead.");
     }
   }
 
@@ -123,6 +123,7 @@ export default function App() {
       setDismissed([]);
       setLines((json as AgentResult).lines.map((l) => ({ sku: l.sku, qty: l.qty, heard: l.heard })));
       const r = json as AgentResult;
+      if (!r.lines.length) return; // nothing on the bill: don't log an empty order
       setOrders((o) => [
         { id: r.invoice.number, at: Date.now(), customer: r.customer?.name ?? 'Unknown number', language: r.language, items: r.invoice.lines.filter((l) => l.stockOk).length, total: r.invoice.total, questions: r.clarifications.length, status: 'draft', lines: r.lines.map((l) => ({ sku: l.sku, qty: l.qty })) },
         ...o.filter((x) => x.id !== r.invoice.number),
@@ -305,6 +306,11 @@ export default function App() {
                 </ol>
               </details>
 
+              {!result.lines.length && (
+                <div className="flag ask">
+                  <b>No items found in this message.</b> {result.clarifications.length ? 'The agent drafted a question for the customer below.' : 'Try again, speak a little slower, or add items below.'}
+                </div>
+              )}
               <h3 className="sub">Order <span className="muted small">· edit anything before sending; totals are recalculated in code</span></h3>
               <table className="lines">
                 <thead>

@@ -23,6 +23,11 @@ export async function toWav16k(blob: Blob): Promise<{ data: string; seconds: num
   src.start();
   const out = await off.startRendering();
   const pcm = out.getChannelData(0);
+  // Reject silent clips before they reach the model (a muted mic sends near-zero samples).
+  let sum = 0;
+  for (let i = 0; i < pcm.length; i += 16) sum += pcm[i] * pcm[i];
+  const rms = Math.sqrt(sum / Math.max(1, pcm.length / 16));
+  if (rms < 0.003) throw new Error('silent');
 
   const bytes = new ArrayBuffer(44 + pcm.length * 2);
   const v = new DataView(bytes);
