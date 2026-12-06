@@ -4,6 +4,7 @@ import { CUSTOMERS } from '../domain/customers';
 import { qtyLabel, rupees } from '../domain/invoice';
 import { SAMPLES } from './samples';
 import { MAX_SECONDS, toWav16k } from './wav';
+import Hero from './Hero';
 
 type Audio = { data: string; url: string; name: string; seconds: number };
 
@@ -113,7 +114,8 @@ export default function App() {
 
   return (
     <div className="page">
-      <header className="top">
+      <Hero onStart={() => document.getElementById('desk')?.scrollIntoView({ behavior: 'smooth' })} />
+      <header className="top" id="desk">
         <div className="brand">
           <div className="logo">बो</div>
           <div>
