@@ -437,10 +437,6 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="foot">
-        Built by Sai Amitha Gurre · Gemini agent with tool calls · prices, GST and stock computed in code ·{' '}
-        <a href="https://github.com/amitharaog/bolo_order" target="_blank" rel="noreferrer">GitHub</a>
-      </footer>
     </div>
   );
 }
