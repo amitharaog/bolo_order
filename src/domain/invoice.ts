@@ -1,4 +1,4 @@
-import { bySku, Product, STORE } from './catalog';
+import { bySku, Product, STORE } from './catalog.js';
 
 // Everything with money in it is computed here, in code. The model never sets a price.
 

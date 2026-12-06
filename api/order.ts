@@ -1,4 +1,4 @@
-import { runAgent } from '../src/agent/agent';
+import { runAgent } from '../src/agent/agent.js';
 
 export const config = { maxDuration: 60 };
 

@@ -1,6 +1,6 @@
 # Bolo Order 🛒 · voice-note order desk for kirana stores
 
-**Live app:** https://bolo-order.vercel.app · **Evaluation results:** [`evals/RESULTS.md`](evals/RESULTS.md)
+**Live app:** https://bolo-order-eight.vercel.app · **Evaluation results:** [`evals/RESULTS.md`](evals/RESULTS.md)
 
 > *Bolo* means "say it". A customer says the order the way they'd say it at the counter. Bolo Order turns it into a priced, GST-correct bill and a WhatsApp reply the shopkeeper can send.
 

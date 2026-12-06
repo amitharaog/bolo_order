@@ -1,4 +1,4 @@
-import { CATALOG, Product } from './catalog';
+import { CATALOG, Product } from './catalog.js';
 
 // Deterministic catalogue search used by the agent's search_catalog tool.
 // Scores exact alias hits highest, then token overlap, then prefix/edit-distance fuzz

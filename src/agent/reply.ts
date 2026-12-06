@@ -1,4 +1,4 @@
-import { Invoice, qtyLabel, rupees } from '../domain/invoice';
+import { Invoice, qtyLabel, rupees } from '../domain/invoice.js';
 
 // The WhatsApp reply. The model only writes the greeting and the questions; every
 // item, quantity and rupee figure comes from the invoice built in code.

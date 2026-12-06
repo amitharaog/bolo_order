@@ -1,9 +1,9 @@
-import { bySku } from '../domain/catalog';
-import { CUSTOMERS, Customer, findCustomer } from '../domain/customers';
-import { buildInvoice, Invoice, OrderLineInput } from '../domain/invoice';
-import { searchCatalog } from '../domain/search';
-import { composeReply } from './reply';
-import { chat, DEFAULT_MODELS, Message, Tool, ContentPart } from './gemini';
+import { bySku } from '../domain/catalog.js';
+import { CUSTOMERS, Customer, findCustomer } from '../domain/customers.js';
+import { buildInvoice, Invoice, OrderLineInput } from '../domain/invoice.js';
+import { searchCatalog } from '../domain/search.js';
+import { composeReply } from './reply.js';
+import { chat, DEFAULT_MODELS, Message, Tool, ContentPart } from './gemini.js';
 
 export interface AgentInput {
   text?: string;
