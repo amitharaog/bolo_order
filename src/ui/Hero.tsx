@@ -44,14 +44,15 @@ export default function Hero({ onStart }: { onStart: () => void }) {
       <nav className="hero-nav">
         <span className="hero-logo">bo·lo</span>
         <span className="hero-links">
-          <a onClick={onStart}>Order desk</a>
-          <a href="https://github.com/amitharaog/bolo_order#evaluation" target="_blank" rel="noreferrer">Evaluation</a>
-          <a href="https://github.com/amitharaog/bolo_order" target="_blank" rel="noreferrer">GitHub</a>
+          {['Speak', 'Understand', 'Bill'].map((label, k) => (
+            <a key={label} className={k === i ? 'on' : ''} onClick={() => setI(k)}>
+              {label}
+            </a>
+          ))}
         </span>
-        <span className="hero-burger" aria-hidden>
-          <i />
-          <i />
-        </span>
+        <button className="hero-open" onClick={onStart}>
+          Open order desk <span>→</span>
+        </button>
       </nav>
 
       <div className="blob b1" style={move(-40)} />

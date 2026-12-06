@@ -34,6 +34,7 @@ export interface AgentResult {
   invoice: Invoice;
   reply: string;
   replyNoteDropped: boolean;
+  replyNote: string; // the model's greeting as given (checked again whenever the bill is re-rendered)
   deliveryNote?: string;
   trace: TraceStep[];
   model: string;
@@ -239,6 +240,7 @@ export async function runAgent(input: AgentInput, env: { apiKey: string; models?
     invoice,
     reply,
     replyNoteDropped: noteDropped,
+    replyNote: String(submitted.reply_note ?? ''),
     deliveryNote: String(submitted.delivery_note ?? '') || undefined,
     trace,
     model: modelUsed,

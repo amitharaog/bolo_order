@@ -97,12 +97,22 @@ evals/                  dataset, runner, results
 tests/                  unit tests
 ```
 
+## Shopkeeper features
+
+- **Edit before sending:** change quantities with − / +, remove lines, or add an item by searching in any language. Totals, GST and the reply are rebuilt in code on every change, and edited lines are marked.
+- **Dismiss a question** once the shopkeeper has resolved it, and it drops out of the reply.
+- **Today at the counter:** orders (draft or sent), revenue, average bill, minutes saved, questions asked instead of guesses, low stock after today's sales, and the language mix. Stored in the browser only.
+- **UPI line** in every reply, with the amount computed in code.
+- **Low-stock warnings** on bill lines that would leave 5 units or fewer.
+
 ## What's next
 
 - WhatsApp Business API webhook, so voice notes arrive without uploading (the agent is already behind one HTTP endpoint).
 - Upload a store's own catalogue from a CSV or the billing software they already use.
 - Learn store-specific slang automatically: when the shopkeeper corrects a line, save the alias.
 - Hand confirmed orders to Khatabook or UPI collection.
+
+
 
 ---
 

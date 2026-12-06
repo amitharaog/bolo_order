@@ -22,6 +22,7 @@ export const STORE = {
   address: '14, 3rd Cross, Jayanagar 4th Block, Bengaluru 560011',
   gstin: '29ABCDE1234F1Z5',
   phone: '+91 98450 12345',
+  upi: 'srilakshmiprovisions@okaxis',
 };
 
 export const CATALOG: Product[] = [

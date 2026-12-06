@@ -1,12 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AgentResult } from '../agent/agent';
+import { composeReply } from '../agent/reply';
+import { bySku, CATALOG } from '../domain/catalog';
 import { CUSTOMERS } from '../domain/customers';
-import { qtyLabel, rupees } from '../domain/invoice';
+import { buildInvoice, OrderLineInput, qtyLabel, rupees } from '../domain/invoice';
+import { searchCatalog } from '../domain/search';
+import Dashboard, { SavedOrder, loadOrders, saveOrders } from './Dashboard';
 import { SAMPLES } from './samples';
 import { MAX_SECONDS, toWav16k } from './wav';
 import Hero from './Hero';
 
 type Audio = { data: string; url: string; name: string; seconds: number };
+type EditLine = OrderLineInput & { edited?: boolean };
 
 const TOOL_LABEL: Record<string, string> = {
   search_catalog: 'Searched catalogue',
@@ -24,6 +29,11 @@ export default function App() {
   const [error, setError] = useState('');
   const [result, setResult] = useState<AgentResult | null>(null);
   const [copied, setCopied] = useState(false);
+  const [lines, setLines] = useState<EditLine[]>([]);
+  const [addQuery, setAddQuery] = useState('');
+  const [dismissed, setDismissed] = useState<number[]>([]);
+  const [orders, setOrders] = useState<SavedOrder[]>(() => loadOrders());
+  useEffect(() => saveOrders(orders), [orders]);
   const rec = useRef<MediaRecorder | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const [view, setView] = useState<'home' | 'desk'>(() => (location.hash === '#desk' ? 'desk' : 'home'));
@@ -110,6 +120,13 @@ export default function App() {
       const json = await res.json().catch(() => ({ error: `Server error ${res.status}` }));
       if (!res.ok) throw new Error(json.error || `Server error ${res.status}`);
       setResult(json);
+      setDismissed([]);
+      setLines((json as AgentResult).lines.map((l) => ({ sku: l.sku, qty: l.qty, heard: l.heard })));
+      const r = json as AgentResult;
+      setOrders((o) => [
+        { id: r.invoice.number, at: Date.now(), customer: r.customer?.name ?? 'Unknown number', language: r.language, items: r.invoice.lines.filter((l) => l.stockOk).length, total: r.invoice.total, questions: r.clarifications.length, status: 'draft', lines: r.lines.map((l) => ({ sku: l.sku, qty: l.qty })) },
+        ...o.filter((x) => x.id !== r.invoice.number),
+      ]);
     } catch (e: any) {
       setError(e.message || 'Something went wrong.');
     } finally {
@@ -128,14 +145,43 @@ export default function App() {
   const canSend = !busy && !recording && (!!audio || text.trim().length > 2);
   const waNumber = result?.customer?.phone.replace(/\D/g, '');
 
+  // The bill is rebuilt in code from the (possibly edited) lines on every change.
+  const invoice = useMemo(() => (result ? buildInvoice(lines, { number: result.invoice.number, date: result.invoice.date }) : null), [result, lines]);
+  const reply = useMemo(
+    () =>
+      result && invoice
+        ? composeReply({ note: result.replyNote ?? '', invoice, clarifications: result.clarifications.filter((_, k) => !dismissed.includes(k)), customerName: result.customer?.name, language: result.language }).text
+        : '',
+    [result, invoice, dismissed],
+  );
+  const addHits = addQuery.trim().length > 1 ? searchCatalog(addQuery, 4) : [];
+  const setQty = (sku: string, qty: number) => setLines((ls) => ls.map((l) => (l.sku === sku ? { ...l, qty, edited: true } : l)));
+  const removeLine = (sku: string) => setLines((ls) => ls.filter((l) => l.sku !== sku));
+  const addLine = (sku: string) => {
+    setLines((ls) => (ls.some((l) => l.sku === sku) ? ls : [...ls, { sku, qty: 1, heard: 'added by shopkeeper', edited: true }]));
+    setAddQuery('');
+  };
+  const markSent = () => {
+    if (!result || !invoice) return;
+    setOrders((o) =>
+      o.map((x) =>
+        x.id === invoice.number
+          ? { ...x, status: 'sent', total: invoice.total, items: invoice.lines.filter((l) => l.stockOk).length, lines: lines.map((l) => ({ sku: l.sku, qty: l.qty })) }
+          : x,
+      ),
+    );
+  };
+  const current = orders.find((o) => o.id === invoice?.number);
+
+  if (view === 'home') {
+    return <Hero onStart={openDesk} />;
+  }
+
   return (
     <div className="page">
-      {view === 'home' && <Hero onStart={openDesk} />}
-      {view === 'desk' && (
-        <button className="back" onClick={goHome}>
-          ← bo·lo
-        </button>
-      )}
+      <button className="back" onClick={goHome}>
+        ← bo·lo
+      </button>
       <header className="top" id="desk">
         <div className="brand">
           <div className="logo">बो</div>
@@ -148,6 +194,8 @@ export default function App() {
           <span className="dot" /> Sri Lakshmi Provisions · Jayanagar (demo store)
         </div>
       </header>
+
+      <Dashboard orders={orders} onClear={() => setOrders([])} />
 
       <main className="grid">
         <section className="card input">
@@ -257,7 +305,7 @@ export default function App() {
                 </ol>
               </details>
 
-              <h3 className="sub">Order</h3>
+              <h3 className="sub">Order <span className="muted small">· edit anything before sending; totals are recalculated in code</span></h3>
               <table className="lines">
                 <thead>
                   <tr>
@@ -266,60 +314,91 @@ export default function App() {
                     <th className="num">Qty</th>
                     <th className="num">Rate</th>
                     <th className="num">Amount</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
-                  {result.invoice.lines.map((l) => {
+                  {invoice!.lines.map((l) => {
                     const conf = result.lines.find((x) => x.sku === l.sku)?.confidence ?? 1;
+                    const p = bySku.get(l.sku)!;
+                    const edited = lines.find((x) => x.sku === l.sku)?.edited;
                     return (
-                      <tr key={l.sku} className={!l.stockOk ? 'oos' : conf < 0.7 ? 'low' : ''}>
+                      <tr key={l.sku} className={!l.stockOk ? 'oos' : conf < 0.7 && !edited ? 'low' : ''}>
                         <td className="heardcell">“{l.heard}”</td>
                         <td>
                           {l.name} <span className="muted">· {l.size}</span>
+                          {edited && <span className="edited">edited</span>}
                           {!l.stockOk && <div className="warn">{l.stock === 0 ? 'Out of stock' : `Only ${l.stock} in stock`}</div>}
-                          {conf < 0.7 && l.stockOk && <div className="warn">Low confidence ({Math.round(conf * 100)}%): check</div>}
+                          {l.stockOk && l.stock - l.qty <= 5 && <div className="warn soft">Low stock after this order: {l.stock - l.qty} left</div>}
+                          {conf < 0.7 && l.stockOk && !edited && <div className="warn">Low confidence ({Math.round(conf * 100)}%): check</div>}
                         </td>
-                        <td className="num">{qtyLabel(l.qty, l.unit)}</td>
+                        <td className="num">
+                          <span className="qty">
+                            <button aria-label="Less" onClick={() => setQty(l.sku, Math.max(p.loose ? 0.25 : 1, l.qty - (p.loose ? 0.25 : 1)))}>−</button>
+                            <span>{qtyLabel(l.qty, l.unit)}</span>
+                            <button aria-label="More" onClick={() => setQty(l.sku, l.qty + (p.loose ? 0.25 : 1))}>+</button>
+                          </span>
+                        </td>
                         <td className="num">{rupees(l.price)}</td>
                         <td className="num">{l.stockOk ? rupees(l.amount) : '–'}</td>
+                        <td className="num">
+                          <button className="x" aria-label={`Remove ${l.name}`} onClick={() => removeLine(l.sku)}>×</button>
+                        </td>
                       </tr>
                     );
                   })}
-                  {!result.invoice.lines.length && (
+                  {!invoice!.lines.length && (
                     <tr>
-                      <td colSpan={5} className="muted">No items yet: see the questions below.</td>
+                      <td colSpan={6} className="muted">No items yet: see the questions below, or add an item.</td>
                     </tr>
                   )}
+                  <tr className="addrow">
+                    <td colSpan={6}>
+                      <input value={addQuery} onChange={(e) => setAddQuery(e.target.value)} placeholder="+ Add an item (any language: sakkare, चीनी, sugar…)" />
+                      {addHits.length > 0 && (
+                        <div className="hits">
+                          {addHits.map((h) => (
+                            <button key={h.sku} onClick={() => addLine(h.sku)} disabled={h.stock === 0}>
+                              {h.name} · {h.size} · {rupees(h.price)} {h.stock === 0 ? '· out of stock' : ''}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
                 </tbody>
                 <tfoot>
-                  {result.invoice.taxByRate.filter((t) => t.rate > 0).map((t) => (
+                  {invoice!.taxByRate.filter((t) => t.rate > 0).map((t) => (
                     <tr key={t.rate} className="taxrow">
-                      <td colSpan={4}>
+                      <td colSpan={5}>
                         incl. GST {t.rate}% on {rupees(t.taxable)} (CGST {rupees(t.cgst)} + SGST {rupees(t.sgst)})
                       </td>
                       <td className="num">{rupees(t.cgst + t.sgst)}</td>
                     </tr>
                   ))}
                   <tr className="total">
-                    <td colSpan={4}>Total {result.invoice.roundOff !== 0 && <span className="muted">(round-off {rupees(result.invoice.roundOff)})</span>}</td>
-                    <td className="num">{rupees(result.invoice.total)}</td>
+                    <td colSpan={5}>Total {invoice!.roundOff !== 0 && <span className="muted">(round-off {rupees(invoice!.roundOff)})</span>}</td>
+                    <td className="num">{rupees(invoice!.total)}</td>
                   </tr>
                 </tfoot>
               </table>
 
-              {(result.clarifications.length > 0 || result.rejected.length > 0 || result.invoice.problems.some((p) => p.problem === 'bad_quantity' || p.problem === 'unknown_sku')) && (
+              {(result.clarifications.length > dismissed.length || result.rejected.length > 0 || invoice!.problems.some((p) => p.problem === 'bad_quantity' || p.problem === 'unknown_sku')) && (
                 <div className="flags">
-                  {result.clarifications.map((c, i) => (
-                    <div key={i} className="flag ask">
-                      <b>Ask the customer</b> about “{c.heard}”: {c.question}
-                    </div>
-                  ))}
+                  {result.clarifications.map((c, i) =>
+                    dismissed.includes(i) ? null : (
+                      <div key={i} className="flag ask">
+                        <button className="x" title="Resolved: remove this question from the reply" onClick={() => setDismissed((d) => [...d, i])}>×</button>
+                        <b>Ask the customer</b> about “{c.heard}”: {c.question}
+                      </div>
+                    ),
+                  )}
                   {result.rejected.map((r, i) => (
                     <div key={i} className="flag stop">
                       <b>Blocked by code</b> “{r.heard}” → {r.sku}: {r.why}
                     </div>
                   ))}
-                  {result.invoice.problems
+                  {invoice!.problems
                     .filter((p) => p.problem === 'bad_quantity' || p.problem === 'unknown_sku')
                     .map((p, i) => (
                       <div key={i} className="flag stop">
@@ -331,21 +410,25 @@ export default function App() {
 
               <h3 className="sub">3 · Reply to send on WhatsApp</h3>
               <div className="wa">
-                <pre>{result.reply}</pre>
+                <pre>{reply}</pre>
               </div>
               <div className="actions">
                 <button
                   onClick={() => {
-                    navigator.clipboard.writeText(result.reply);
+                    navigator.clipboard.writeText(reply);
                     setCopied(true);
                     setTimeout(() => setCopied(false), 1500);
                   }}
                 >
                   {copied ? 'Copied ✓' : 'Copy reply'}
                 </button>
-                <a className="btn wa-btn" target="_blank" rel="noreferrer" href={`https://wa.me/${waNumber ?? ''}?text=${encodeURIComponent(result.reply)}`}>
+                <a className="btn wa-btn" target="_blank" rel="noreferrer" href={`https://wa.me/${waNumber ?? ''}?text=${encodeURIComponent(reply)}`}
+                  onClick={markSent}>
                   Open in WhatsApp
                 </a>
+                <button onClick={markSent} disabled={current?.status === 'sent'}>
+                  {current?.status === 'sent' ? 'Sent ✓' : 'Mark as sent'}
+                </button>
                 <button onClick={() => window.print()}>Print bill</button>
               </div>
               {result.replyNoteDropped && <p className="muted small">The AI's greeting contained a number, so code replaced it with a standard greeting.</p>}

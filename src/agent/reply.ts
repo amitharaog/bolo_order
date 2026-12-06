@@ -35,6 +35,6 @@ export function composeReply(o: {
     out.push('', qs.length === 1 ? 'One question:' : 'A few questions:');
     qs.forEach((c, i) => out.push(`${i + 1}. ${c.question}`));
   }
-  if (ok.length) out.push('', 'Reply *OK* to confirm. Pay by UPI or cash on delivery.');
+  if (ok.length) out.push('', `Reply *OK* to confirm. Pay ${rupees(o.invoice.total)} by UPI to *${o.invoice.store.upi}* or cash on delivery.`);
   return { text: out.join('\n').replace(/\n{3,}/g, '\n\n').trim(), noteDropped };
 }
