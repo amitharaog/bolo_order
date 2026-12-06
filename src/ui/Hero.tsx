@@ -73,11 +73,11 @@ export default function Hero({ onStart }: { onStart: () => void }) {
             TRY IT <span>⟶</span>
           </button>
         </div>
-        <div className="hero-badge" style={move(-10)}>
+        <button className="hero-badge" style={move(-10)} onClick={onStart} aria-label="Open the Bolo Order desk">
           <span>VOICE</span>
           <b>→</b>
           <span>BILL</span>
-        </div>
+        </button>
         <div className="hero-count">
           <button aria-label="Previous" onClick={() => setI((i + SLIDES.length - 1) % SLIDES.length)}>‹</button>
           <button aria-label="Next" onClick={() => setI((i + 1) % SLIDES.length)}>›</button>

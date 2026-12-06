@@ -26,6 +26,22 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const rec = useRef<MediaRecorder | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  const [view, setView] = useState<'home' | 'desk'>(() => (location.hash === '#desk' ? 'desk' : 'home'));
+  useEffect(() => {
+    const onHash = () => setView(location.hash === '#desk' ? 'desk' : 'home');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const openDesk = () => {
+    location.hash = 'desk';
+    setView('desk');
+    window.scrollTo({ top: 0 });
+  };
+  const goHome = () => {
+    history.pushState(null, '', location.pathname);
+    setView('home');
+    window.scrollTo({ top: 0 });
+  };
 
   useEffect(() => () => window.clearInterval(timer.current), []);
 
@@ -114,7 +130,12 @@ export default function App() {
 
   return (
     <div className="page">
-      <Hero onStart={() => document.getElementById('desk')?.scrollIntoView({ behavior: 'smooth' })} />
+      {view === 'home' && <Hero onStart={openDesk} />}
+      {view === 'desk' && (
+        <button className="back" onClick={goHome}>
+          ← bo·lo
+        </button>
+      )}
       <header className="top" id="desk">
         <div className="brand">
           <div className="logo">बो</div>
