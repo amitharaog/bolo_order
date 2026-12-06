@@ -192,7 +192,7 @@ body { overflow-x: hidden; }
 .stock li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid #2c2a27; }
 .stock li.out b { color: #ff8a80; }
 .stock li b { color: #ffcf8a; white-space: nowrap; }
-.lbar { display: grid; grid-template-columns: 70px 1fr 24px; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+.lbar { display: grid; grid-template-columns: 84px 1fr 24px; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; }
 .lbar i { display: block; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #ffc2d6, #d9480f); }
 .lbar b { text-align: right; }
 .qty { display: inline-flex; align-items: center; gap: 6px; }

@@ -1,3 +1,5 @@
+import { ALIASES } from './aliases.js';
+
 // Sample catalogue for "Sri Lakshmi Provisions", a kirana store in Bengaluru.
 // Prices are MRP in rupees, GST-inclusive (as printed on Indian packs).
 // Aliases cover English, Hindi/Hinglish and Kannada (romanised and script) names.
@@ -74,5 +76,11 @@ export const CATALOG: Product[] = [
   { sku: 'TOOTH-COL-200', name: 'Colgate Strong Teeth Toothpaste', brand: 'Colgate', size: '200 g', unit: 'pack', price: 115, gst: 5, stock: 0, aliases: ['colgate', 'toothpaste', 'paste'] },
   { sku: 'TOOTH-CLOSE-150', name: 'Closeup Red Hot Gel Toothpaste', brand: 'Closeup', size: '150 g', unit: 'pack', price: 105, gst: 5, stock: 16, aliases: ['closeup', 'close up', 'toothpaste', 'gel paste'] },
 ];
+
+// Add Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia names.
+for (const p of CATALOG) {
+  const extra = ALIASES[p.sku];
+  if (extra) p.aliases.push(...Object.values(extra).flat().filter((a) => !p.aliases.includes(a)));
+}
 
 export const bySku = new Map(CATALOG.map((p) => [p.sku, p]));

@@ -1,6 +1,8 @@
 // Decode any audio the browser can play (WhatsApp .opus/.ogg, .m4a, .mp3, recorded webm)
 // and re-encode it as 16 kHz mono 16-bit WAV, the format Gemini's audio input accepts.
 
+import { looksLikeSpeech } from '../domain/vad';
+
 export const MAX_SECONDS = 90;
 
 export async function toWav16k(blob: Blob): Promise<{ data: string; seconds: number }> {
@@ -28,6 +30,7 @@ export async function toWav16k(blob: Blob): Promise<{ data: string; seconds: num
   for (let i = 0; i < pcm.length; i += 16) sum += pcm[i] * pcm[i];
   const rms = Math.sqrt(sum / Math.max(1, pcm.length / 16));
   if (rms < 0.003) throw new Error('silent');
+  if (!looksLikeSpeech(pcm, rate).speech) throw new Error('nospeech');
 
   const bytes = new ArrayBuffer(44 + pcm.length * 2);
   const v = new DataView(bytes);

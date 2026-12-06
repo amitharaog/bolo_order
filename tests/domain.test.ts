@@ -73,3 +73,58 @@ describe('composeReply', () => {
     expect(r.text).not.toContain('₹40');
   });
 });
+
+describe('all Indian languages', () => {
+  const top = (q: string) => searchCatalog(q)[0]?.sku;
+  it('finds staples in every supported script', () => {
+    expect(top('బియ్యం')).toBe('RICE-SONA-1'); // Telugu
+    expect(top('அரிசி')).toBe('RICE-SONA-1'); // Tamil
+    expect(top('അരി')).toBe('RICE-SONA-1'); // Malayalam
+    expect(top('तांदूळ')).toBe('RICE-SONA-1'); // Marathi
+    expect(top('চাল')).toBe('RICE-SONA-1'); // Bengali
+    expect(top('ચોખા')).toBe('RICE-SONA-1'); // Gujarati
+    expect(top('ਚੌਲ')).toBe('RICE-SONA-1'); // Punjabi
+    expect(top('ଚାଉଳ')).toBe('RICE-SONA-1'); // Odia
+    expect(top('పాలు')).toBe('MILK-NAND-500');
+    expect(top('চিনি')).toBe('SUGAR-1');
+    expect(top('साखर')).toBe('SUGAR-1');
+    expect(top('துவரம் பருப்பு')).toBe('DAL-TOOR-1');
+  });
+  it('finds romanised names too', () => {
+    expect(top('kandi pappu')).toBe('DAL-TOOR-1');
+    expect(top('vengayam')).toBe('VEG-ONION');
+    expect(top('peyaj')).toBe('VEG-ONION');
+  });
+  it('writes the reply chrome and local item names in the customer language', async () => {
+    const { scriptLang } = await import('../src/domain/aliases');
+    const inv = buildInvoice([{ sku: 'RICE-SONA-1', qty: 2 }], { number: 'T3' });
+    const lang = scriptLang('రెండు కిలోల బియ్యం పంపండి');
+    expect(lang).toBe('te');
+    const r = composeReply({ note: '', invoice: inv, clarifications: [], lang });
+    expect(r.text).toContain('Sona Masoori Rice · బియ్యం');
+    expect(r.text).toContain('మొత్తం: ₹136');
+    expect(scriptLang('Bhaiya do kilo cheeni')).toBeUndefined();
+    expect(scriptLang('दोन किलो साखर', 'Marathi')).toBe('mr');
+  });
+});
+
+describe('speech check', () => {
+  it('rejects a steady tone and accepts syllable-like loudness changes', async () => {
+    const { loudnessVariation, MIN_SPEECH_VARIATION } = await import('../src/domain/vad');
+    const rate = 16000, n = rate * 3;
+    const tone = Float32Array.from({ length: n }, (_, i) => 0.5 * Math.sin((2 * Math.PI * 300 * i) / rate));
+    const syll = Float32Array.from({ length: n }, (_, i) => (i % 6400 < 3500 ? 0.5 : 0.02) * Math.sin((2 * Math.PI * 180 * i) / rate));
+    expect(loudnessVariation(tone)).toBeLessThan(MIN_SPEECH_VARIATION);
+    expect(loudnessVariation(syll)).toBeGreaterThan(MIN_SPEECH_VARIATION);
+    const { looksLikeSpeech } = await import('../src/domain/vad');
+    const warble = Float32Array.from({ length: n }, (_, i) => (0.5 + 0.5 * Math.sin((2 * Math.PI * 4 * i) / rate)) * 0.5 * Math.sin((2 * Math.PI * 220 * i) / rate));
+    expect(looksLikeSpeech(warble).speech).toBe(false);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    const speechy = Float32Array.from({ length: n }, (_, i) => {
+      const t = (i % 8000) / rate;
+      return t < 0.25 ? 0.5 * Math.sin((2 * Math.PI * 140 * i) / rate) : t < 0.37 && t > 0.27 ? 0.2 * rnd() : 0;
+    });
+    expect(looksLikeSpeech(speechy).speech).toBe(true);
+  });
+});

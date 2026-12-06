@@ -29,5 +29,15 @@
   {"id": "ask-04", "lang": "Kanglish", "text": "Anna ondu toothpaste kalsi, mattu eradu kg eerulli", "expect": [["VEG-ONION", 2]], "mustAsk": ["toothpaste"]},
   {"id": "ask-05", "lang": "English", "text": "Send dal and 1 litre sunflower oil", "expect": [["OIL-SUN-1", 1]], "mustAsk": ["dal"]},
   {"id": "ask-06", "lang": "Hinglish", "text": "ek Colgate de do bhaiya, aur do maggi", "expect": [["MAGGI-4", 2]], "mustAsk": ["colgate"]},
-  {"id": "ask-07", "lang": "English", "text": "Do you have chicken? Also 1 dozen eggs.", "expect": [["EGG-12", 1]], "mustAsk": ["chicken"]}
+  {"id": "ask-07", "lang": "English", "text": "Do you have chicken? Also 1 dozen eggs.", "expect": [["EGG-12", 1]], "mustAsk": ["chicken"]},
+  {"id": "te-01", "lang": "Telugu", "text": "అన్నా, రెండు కిలోల బియ్యం, ఒక కిలో కందిపప్పు, మూడు ప్యాకెట్ల పాలు పంపండి", "expect": [["RICE-SONA-1", 2], ["DAL-TOOR-1", 1], ["MILK-NAND-500", 3]]},
+  {"id": "te-02", "lang": "Telugu (romanised)", "text": "anna rendu kilo ullipayalu, oka dozen gudlu, ara kilo bellam kavali", "expect": [["VEG-ONION", 2], ["EGG-12", 1], ["JAGGERY-1", 0.5]]},
+  {"id": "ta-01", "lang": "Tamil", "text": "அண்ணா, இரண்டு கிலோ சர்க்கரை, ஒரு லிட்டர் கடலை எண்ணெய், இரண்டு பாக்கெட் தயிர் அனுப்புங்க", "expect": [["SUGAR-1", 2], ["OIL-GN-1", 1], ["CURD-NAND-500", 2]]},
+  {"id": "ml-01", "lang": "Malayalam", "text": "ചേട്ടാ, രണ്ട് കിലോ അരി, ഒരു കിലോ സവാള, ഒരു പാക്കറ്റ് പാൽ അയക്കൂ", "expect": [["RICE-SONA-1", 2], ["VEG-ONION", 1], ["MILK-NAND-500", 1]]},
+  {"id": "mr-01", "lang": "Marathi", "text": "दादा, दोन किलो साखर, एक किलो कांदा आणि अर्धा किलो तूर डाळ पाठवा", "expect": [["SUGAR-1", 2], ["VEG-ONION", 1], ["DAL-TOOR-1", 0.5]]},
+  {"id": "bn-01", "lang": "Bengali", "text": "দাদা, দুই কেজি চাল, এক কেজি আলু আর এক ডজন ডিম পাঠিয়ে দিন", "expect": [["RICE-SONA-1", 2], ["VEG-POTATO", 1], ["EGG-12", 1]]},
+  {"id": "gu-01", "lang": "Gujarati", "text": "ભાઈ, બે કિલો ખાંડ, એક સીંગતેલ અને એક કિલો બટાકા મોકલો", "expect": [["SUGAR-1", 2], ["OIL-GN-1", 1], ["VEG-POTATO", 1]]},
+  {"id": "pa-01", "lang": "Punjabi", "text": "ਵੀਰ ਜੀ, ਦੋ ਕਿਲੋ ਚੌਲ, ਇੱਕ ਕਿਲੋ ਪਿਆਜ਼ ਅਤੇ ਦੋ ਪੈਕਟ ਦੁੱਧ ਭੇਜ ਦਿਓ", "expect": [["RICE-SONA-1", 2], ["VEG-ONION", 1], ["MILK-NAND-500", 2]]},
+  {"id": "or-01", "lang": "Odia", "text": "ଭାଇ, ଦୁଇ କିଲୋ ଚାଉଳ, ଏକ କିଲୋ ଚିନି ଆଉ ଗୋଟିଏ ପ୍ୟାକେଟ କ୍ଷୀର ପଠାନ୍ତୁ", "expect": [["RICE-SONA-1", 2], ["SUGAR-1", 1], ["MILK-NAND-500", 1]]},
+  {"id": "ask-08", "lang": "Telugu", "text": "అన్నా, కొంచెం పప్పు మరియు రెండు ప్యాకెట్ల పాలు పంపండి", "expect": [["MILK-NAND-500", 2]], "mustAsk": ["పప్పు"]}
 ]

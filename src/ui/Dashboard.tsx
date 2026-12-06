@@ -52,7 +52,8 @@ export default function Dashboard({ orders, onClear }: { orders: SavedOrder[]; o
     .slice(0, 6);
   const langs = new Map<string, number>();
   for (const o of todays) {
-    const k = /kann|kangl/i.test(o.language) ? 'Kannada' : /hin/i.test(o.language) ? 'Hindi' : /tamil/i.test(o.language) ? 'Tamil' : 'English';
+    const L = o.language;
+    const k = /kann|kangl/i.test(L) ? 'Kannada' : /telug/i.test(L) ? 'Telugu' : /tamil|tangl/i.test(L) ? 'Tamil' : /malay/i.test(L) ? 'Malayalam' : /marat/i.test(L) ? 'Marathi' : /beng|bang/i.test(L) ? 'Bengali' : /gujar/i.test(L) ? 'Gujarati' : /punj/i.test(L) ? 'Punjabi' : /odia|oriya/i.test(L) ? 'Odia' : /hin/i.test(L) ? 'Hindi' : 'English';
     langs.set(k, (langs.get(k) ?? 0) + 1);
   }
 

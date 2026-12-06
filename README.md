@@ -4,9 +4,17 @@
 
 > *Bolo* means "say it". A customer says the order the way they'd say it at the counter. Bolo Order turns it into a priced, GST-correct bill and a WhatsApp reply the shopkeeper can send.
 
+## Languages
+
+Works in **Hindi, Kannada, Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English**, in native script, romanised, or mixed (Hinglish, Kanglish…).
+
+- **Catalogue:** every product has names in all eleven languages (`src/domain/catalog.ts`, `src/domain/aliases.ts`), so the agent's search finds "బియ్యం", "அரிசி" or "চাল" directly.
+- **Quantities:** the agent is given number words and "half / quarter" in each language.
+- **Reply:** the greeting and questions come from the model in the customer's language. The fixed text (Total, "Reply OK to confirm", the UPI line) and each item's local name are added **by code**, picked from the script of the message, so no figure depends on the model.
+
 ## The problem
 
-India's ~1.3 crore kirana stores take a growing share of orders on WhatsApp, and many of those arrive as **voice notes in Kannada, Hindi, Tamil or a mix of languages**: *"Anna eradu kg akki, ondu kg togari bele, naalku packet haalu kalsi"*. The shopkeeper listens, often more than once, works out which product and pack size is meant, looks up prices, adds up the bill and types a reply. That takes 3–5 minutes per order at the busiest time of day, and mistakes in quantity or price come back as disputes.
+India's ~1.3 crore kirana stores take a growing share of orders on WhatsApp, and many of those arrive as **voice notes in Hindi, Kannada, Telugu, Tamil, Bengali, Marathi or a mix of languages**: *"Anna eradu kg akki, ondu kg togari bele, naalku packet haalu kalsi"*. The shopkeeper listens, often more than once, works out which product and pack size is meant, looks up prices, adds up the bill and types a reply. That takes 3–5 minutes per order at the busiest time of day, and mistakes in quantity or price come back as disputes.
 
 Ordering apps exist (JioMart Partner, Khatabook, Dukaan), but they expect the **customer** to change behaviour and order from a catalogue. Customers won't: they want to speak. Bolo Order changes nothing for the customer and does the work on the shop's side.
 
@@ -48,19 +56,19 @@ The agent's tool calls are shown in the UI ("Agent steps"), with the exact words
 
 ## Evaluation
 
-`npm run eval` runs the real agent on [31 labelled test orders](evals/dataset.json): 8 Kannada/Kanglish, 11 Hindi/Hinglish, 5 English and Tamil-English, and 7 that **should** produce a question (ambiguous item, unsold item, out of stock, missing quantity). Each case is scored on items, quantities and questions.
+`npm run eval` runs the real agent on [41 labelled test orders](evals/dataset.json): 8 Kannada/Kanglish, 11 Hindi/Hinglish, 5 English and Tamil-English, one each in Telugu (plus one romanised), Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia script, and 8 that **should** produce a question (ambiguous item, unsold item, out of stock, missing quantity). Each case is scored on items, quantities and questions.
 
-| Metric | `gemini-flash-latest` (deployed) | `gemini-flash-lite-latest` |
+| Metric | `gemini-flash-latest` (deployed, 41 cases) | `gemini-flash-lite-latest` (first 31 cases) |
 |---|---|---|
-| Item precision (items on the bill that were asked for) | **100%** (79/79) | 98.8% (79/80) |
-| Item recall (items asked for that made the bill) | **100%** (79/79) | 100% |
+| Item precision (items on the bill that were asked for) | **100%** (107/107) | 98.8% (79/80) |
+| Item recall (items asked for that made the bill) | **100%** (107/107) | 100% |
 | Quantity accuracy (*aadha kilo* → 0.5 kg etc.) | **100%** | 100% |
-| Whole order exactly right | **31/31 (100%)** | 30/31 (97%) · 27/30 on an earlier run |
-| **Asks when it should** (instead of guessing) | **7/7 (100%)** | 6/7 (86%) · 5/7 on an earlier run |
+| Whole order exactly right | **41/41 (100%)** | 30/31 (97%) · 27/30 on an earlier run |
+| **Asks when it should** (instead of guessing) | **8/8 (100%)** | 6/7 (86%) · 5/7 on an earlier run |
 | Asks when it shouldn't | **0%** | 4.2% |
 | Invented SKUs reaching the bill | **0** (code blocks any SKU not returned by a search) | 0 |
 | Price / GST errors | **0 by design** (computed in code, unit-tested) | 0 |
-| Latency p50 / p95 | 8.8 s / 19.6 s | **1.8 s / 2.5 s** |
+| Latency p50 / p95 | 8.3 s / 15.5 s | **1.8 s / 2.5 s** |
 
 **Why the slower model is deployed:** Flash-Lite is about 5× faster, but when it goes wrong it **guesses instead of asking**. Across two runs it put 1 kg of sugar on the bill for "some sugar" (both runs), a 5 kg atta bag for "atta bhej do" with no size given, and dropped the biscuits from a "the usual" order. The deployed model asked about every one of these, on both runs. For a shop, a wrong item on a bill costs more (a return trip, an argument) than a few seconds of waiting, and the shopkeeper isn't watching a spinner: they're serving the next customer. Results for each model: [`RESULTS.md`](evals/RESULTS.md), [`RESULTS-flash-lite.md`](evals/RESULTS-flash-lite.md).
 
@@ -96,6 +104,15 @@ src/ui/                 React UI, in-browser recording and WAV conversion
 evals/                  dataset, runner, results
 tests/                  unit tests
 ```
+
+## Won't invent orders from noise
+
+Speech models will "hear" an order in a beep. In testing, a pure tone came back as a Hindi order for potatoes and oil three times out of three. So before the model hears any audio, **code checks that it looks like speech** (`src/domain/vad.ts`):
+
+- **Loudness variation:** speech rises and falls syllable by syllable and has pauses. A beep, hum or steady noise stays flat.
+- **Zero-crossing variation:** speech alternates voiced sounds with hissy consonants (s, sh). A pure or warbling tone keeps one pitch.
+
+If either check fails, the model is never called, the bill stays empty, and the customer is asked to resend. The check runs in the browser (instant feedback) and again on the server (so the API can't be bypassed). Beyond that, the agent must report `speech_detected`, and code drops any items when it's false.
 
 ## Shopkeeper features
 

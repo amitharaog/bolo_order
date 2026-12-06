@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 // soft blurred blobs, slide counter. Layers move with the pointer and on scroll.
 
 const SLIDES = [
-  { kicker: 'T H E   K I R A N A', title: 'BOLO', sub: 'Just say it.', glyph: 'ಅಕ್ಕಿ', glyph2: 'आटा', note: 'A customer sends a voice note in Kannada, Hindi or English. Nobody types a thing.' },
-  { kicker: 'T H E   A G E N T', title: 'LISTENS', sub: 'and asks when unsure.', glyph: 'ಹಾಲು', glyph2: 'चीनी', note: 'It searches the catalogue for every item it heard, resolves "the usual", and turns "aadha kilo" into 0.5 kg.' },
+  { kicker: 'T H E   K I R A N A', title: 'BOLO', sub: 'Just say it.', glyph: 'ಅಕ್ಕಿ', glyph2: 'आटा', note: 'A customer sends a voice note in any Indian language: Hindi, Kannada, Telugu, Tamil, Bengali and more. Nobody types a thing.' },
+  { kicker: 'T H E   A G E N T', title: 'LISTENS', sub: 'and asks when unsure.', glyph: 'పాలు', glyph2: 'அரிசி', note: 'It searches the catalogue for every item it heard, resolves "the usual", and turns "aadha kilo" into 0.5 kg.' },
   { kicker: 'T H E   C O D E', title: 'COUNTS', sub: 'every rupee.', glyph: '₹', glyph2: 'GST', note: 'Prices, GST and stock are computed in code. The shopkeeper checks the bill and sends it on WhatsApp.' },
 ];
 

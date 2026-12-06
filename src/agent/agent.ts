@@ -3,6 +3,8 @@ import { CUSTOMERS, Customer, findCustomer } from '../domain/customers.js';
 import { buildInvoice, Invoice, OrderLineInput } from '../domain/invoice.js';
 import { searchCatalog } from '../domain/search.js';
 import { composeReply } from './reply.js';
+import { Lang, scriptLang } from '../domain/aliases.js';
+import { wavLooksLikeSpeech } from '../domain/vad.js';
 import { chat, DEFAULT_MODELS, Message, Tool, ContentPart } from './gemini.js';
 
 export interface AgentInput {
@@ -34,6 +36,7 @@ export interface AgentResult {
   invoice: Invoice;
   reply: string;
   replyNoteDropped: boolean;
+  replyLang?: Lang; // language of the fixed reply text, detected from the transcript's script
   replyNote: string; // the model's greeting as given (checked again whenever the bill is re-rendered)
   deliveryNote?: string;
   trace: TraceStep[];
@@ -42,19 +45,19 @@ export interface AgentResult {
 }
 
 const SYSTEM = `You are Bolo Order, the order desk of a kirana (grocery) store in Bengaluru, India.
-Customers send WhatsApp voice notes or messages in Kannada, Hindi, English, Tamil or a mix (Hinglish, Kanglish).
+Customers send WhatsApp voice notes or messages in any Indian language: Hindi, Kannada, Telugu, Tamil, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, English, or a mix (Hinglish, Kanglish, Tanglish...), in native script or romanised.
 Your job: turn the message into a clean order of catalogue items, using the tools.
 
 How to work:
 1. If the message has audio, first transcribe it faithfully in its original language and script (romanise only if spoken that way). Transcribe ONLY words you actually hear. If the audio is silence, music, a tone, noise or speech you cannot make out, set speech_detected to false, leave transcript empty, add no lines, and put one question in unresolved asking the customer to send the order again. Never invent an order.
-2. For EVERY item the customer mentions, call search_catalog with the item words as heard (you may also try an English name). Never invent a SKU: use only SKUs returned by search_catalog.
+2. For EVERY item the customer mentions, call search_catalog with the item words as heard, in the original script (the catalogue has names in all these languages). If that finds nothing, search again with the English name. Never invent a SKU: use only SKUs returned by search_catalog.
 3. If they refer to a past order ("the usual", "same as last time", "wahi jo pichli baar"), or you know who is speaking, call get_customer.
-4. Quantities: convert to the product's unit. Loose items (unit "kg") take kg: "aadha kilo" = 0.5, "paav kilo" = 0.25, "dedh kilo" = 1.5, "500 gram" = 0.5. Packs take whole numbers: "2 packet milk" = 2. Number words count too (do, teen, char, paanch / ondu, eradu, mooru, naalku, aidu / one, two...). One "dozen" egg tray = 1.
+4. Quantities: convert to the product's unit. Loose items (unit "kg") take kg: "aadha kilo" = 0.5, "paav kilo" = 0.25, "dedh kilo" = 1.5, "500 gram" = 0.5. Packs take whole numbers: "2 packet milk" = 2. Number words count too, in every language: Hindi do, teen, char, paanch; Kannada ondu, eradu, mooru, naalku, aidu; Telugu okati, rendu, moodu, naalugu, aidu; Tamil onnu, rendu, moonu, naalu, anju; Malayalam onnu, randu, moonnu, naalu, anchu; Marathi ek, don, teen, chaar, paach; Bengali ek, dui, tin, char, panch; Gujarati ek, be, tran, chaar, paanch; Punjabi ikk, do, tinn, chaar, panj; Odia eka, dui, tini, chari, pancha. Half = aadha/ardha/sagam/ara/adha/addha; quarter = paav/kaal/paav kilo. One "dozen" egg tray = 1.
 5. If the customer says a size ("5 kilo atta") pick the pack of that size. If one pack size cannot hold the amount, use several packs (10 kg atta with only 5 kg bags = 2 bags) unless a larger pack exists.
 6. If an item or quantity is genuinely ambiguous (no quantity and no history to go on, two very different products, item not in the catalogue), DO NOT guess: put it in "unresolved" with a short question for the customer. If the item is out of stock (stock 0), leave it out of lines and add an unresolved question offering the closest in-stock alternative from search results.
 7. When every item is either in lines or in unresolved, call submit_order exactly once.
 
-reply_note: one short friendly sentence to the customer in THEIR language and script style (e.g. Kannada script or romanised, Hinglish), thanking them and saying the bill is below. Do not include any numbers or prices in reply_note; the shop's system adds the bill.
+reply_note: one short friendly sentence to the customer in THEIR language and script style (e.g. Telugu script, romanised Tamil, Hinglish), thanking them and saying the bill is below. Do not include any numbers or prices in reply_note; the shop's system adds the bill.
 Questions in unresolved must be in the customer's language too.`;
 
 const DECLS = [
@@ -130,6 +133,31 @@ export async function runAgent(input: AgentInput, env: { apiKey: string; models?
   const t0 = Date.now();
   if (!input.text?.trim() && !input.audio) throw new Error('Send a voice note or a message.');
   const known = input.customerId ? CUSTOMERS.find((c) => c.id === input.customerId) : undefined;
+
+  // Code-level speech check before the model hears anything: models will "hear" an order in a beep.
+  if (input.audio && input.audio.format === 'wav') {
+    const vad = wavLooksLikeSpeech(input.audio.data);
+    if (!vad.speech) {
+      const invoice = buildInvoice([], { date: env.today });
+      const clarifications = [{ heard: '', question: "Sorry, we couldn't hear anyone speaking in this voice note. Please send your order again." }];
+      const cust = known;
+      return {
+        transcript: '',
+        language: cust?.language ?? '',
+        customer: cust ? { id: cust.id, name: cust.name, phone: cust.phone, address: cust.address, language: cust.language } : undefined,
+        lines: [],
+        clarifications,
+        rejected: [],
+        invoice,
+        reply: composeReply({ note: '', invoice, clarifications, customerName: cust?.name }).text,
+        replyNoteDropped: false,
+        replyNote: '',
+        trace: [{ step: 1, tool: 'speech_check', args: { loudness_variation: Math.round(vad.variation * 1000) / 1000 }, result: 'no speech detected: model not called', ms: Date.now() - t0 }],
+        model: 'none',
+        ms: Date.now() - t0,
+      };
+    }
+  }
 
   const intro =
     (known ? `Message from regular customer ${known.name} (id ${known.id}).\n` : 'Sender is not a saved customer.\n') +
@@ -228,7 +256,9 @@ export async function runAgent(input: AgentInput, env: { apiKey: string; models?
   const invoice = buildInvoice(lines, { date: env.today });
   const customerId = String(submitted.customer_id ?? '') || known?.id;
   const cust = customerId ? CUSTOMERS.find((c) => c.id === customerId) : undefined;
+  const replyLang = scriptLang(String(submitted.transcript ?? input.text ?? ''), String(submitted.language ?? ''));
   const { text: reply, noteDropped } = composeReply({
+    lang: replyLang,
     note: String(submitted.reply_note ?? ''),
     invoice,
     clarifications,
@@ -247,6 +277,7 @@ export async function runAgent(input: AgentInput, env: { apiKey: string; models?
     reply,
     replyNoteDropped: noteDropped,
     replyNote: String(submitted.reply_note ?? ''),
+    replyLang,
     deliveryNote: String(submitted.delivery_note ?? '') || undefined,
     trace,
     model: modelUsed,

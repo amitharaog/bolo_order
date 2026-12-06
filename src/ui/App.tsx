@@ -17,6 +17,7 @@ const TOOL_LABEL: Record<string, string> = {
   search_catalog: 'Searched catalogue',
   get_customer: 'Looked up customer',
   submit_order: 'Submitted order',
+  speech_check: 'Speech check',
 };
 
 export default function App() {
@@ -96,7 +97,7 @@ export default function App() {
       setText('');
       if (seconds > MAX_SECONDS) setError(`Only the first ${MAX_SECONDS} seconds will be used.`);
     } catch (e: any) {
-      setError(e?.message === 'silent' ? "That recording is silent. Check the microphone and try again." : "This browser couldn't read that audio file. Try Chrome, or record in the page instead.");
+      setError(e?.message === 'silent' ? "That recording is silent. Check the microphone and try again." : e?.message === 'nospeech' ? "We couldn't hear anyone speaking in that recording (only a steady sound or noise). Please record the order again." : "This browser couldn't read that audio file. Try Chrome, or record in the page instead.");
     }
   }
 
@@ -151,7 +152,7 @@ export default function App() {
   const reply = useMemo(
     () =>
       result && invoice
-        ? composeReply({ note: result.replyNote ?? '', invoice, clarifications: result.clarifications.filter((_, k) => !dismissed.includes(k)), customerName: result.customer?.name, language: result.language }).text
+        ? composeReply({ note: result.replyNote ?? '', invoice, clarifications: result.clarifications.filter((_, k) => !dismissed.includes(k)), customerName: result.customer?.name, language: result.language, lang: result.replyLang }).text
         : '',
     [result, invoice, dismissed],
   );
